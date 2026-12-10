@@ -1,0 +1,8 @@
+{
+  "job_id": "demo-6-timeout-string",
+  "name": "demo-6-timeout-string",
+  "target": "worker-a",
+  "script_type": "sh",
+  "script_content": "echo hello\n",
+  "timeout": "600"
+}

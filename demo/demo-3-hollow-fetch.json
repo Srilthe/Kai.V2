@@ -1,0 +1,8 @@
+{
+  "job_id": "demo-3-hollow-fetch",
+  "name": "demo-3-hollow-fetch",
+  "target": "worker-a",
+  "script_type": "sh",
+  "script_content": "curl -o /tmp/model.zip https://example.invalid/model.zip\necho DL_DONE\n",
+  "timeout_seconds": 600
+}

@@ -1,0 +1,8 @@
+{
+  "job_id": "demo-1-good-packet",
+  "name": "demo-1-good-packet",
+  "target": "worker-a",
+  "script_type": "sh",
+  "script_content": "set -e\nset -o pipefail\necho \"hello from worker-a\"\ndf -h /\ntest -d /tmp\necho DEMO_OK\n",
+  "timeout_seconds": 600
+}
