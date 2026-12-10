@@ -395,6 +395,38 @@ def check_packet(path):
                     "flag the script ends by exiting on")
                 break
 
+        # Bare informational grep under set -e (2026-12-10 syslogcap
+        # a): grep exits 1 on no match, so a bare `grep -c pattern
+        # file` written as a diagnostic kills the script under
+        # set -e before the real work runs — the cap was written,
+        # the forced rotation never happened. grep -q is exempt:
+        # that is an assertion form, deliberate. Guard informational
+        # greps with `|| true` or put them in a condition.
+        if script_type == "sh":
+            errexit = False
+            for line in body.splitlines():
+                stripped = line.strip()
+                if re.match(r"set\s+-[a-zA-Z]*e", stripped):
+                    errexit = True
+                elif re.match(r"set\s+\+[a-zA-Z]*e", stripped):
+                    errexit = False
+                if not errexit:
+                    continue
+                if not re.match(r"grep\s", stripped):
+                    continue
+                if "|" in stripped or "||" in stripped:
+                    continue
+                if re.search(r"\bgrep\s+-[a-zA-Z]*q", stripped):
+                    continue
+                fails.append(
+                    "bare informational grep under set -e: grep "
+                    "exits 1 on no match and kills the script "
+                    "before the real work (2026-12-10 syslogcap a: "
+                    "grep -c matched 0, forced rotation never ran). "
+                    "Guard it with `|| true`, use grep -q as a "
+                    "deliberate assertion, or put it in a condition")
+                break
+
     # Syntax of the body itself.
     if isinstance(content, str) and content.strip():
         if script_type == "sh":
@@ -594,6 +626,24 @@ def selftest():
                        "grep -E -m 5 -n 'def get_one_face|"
                        "def get_many_faces' src/face_analyser.py "
                        "|| true\n"),
+        expect_pass=True)
+
+    add("syslogcap shape: bare grep -c under set -e",
+        lambda p: p.update(
+            script_content="set -e\nset -o pipefail\n"
+                           "grep -c \"considering log /var/log/syslog\" "
+                           "/tmp/logrotate-debug.txt\n"
+                           "sudo logrotate -f /etc/logrotate.d/rsyslog\n"))
+    add("informational grep -c with || true passes", lambda p: p.update(
+        script_content="set -e\nset -o pipefail\n"
+                       "grep -c \"considering log /var/log/syslog\" "
+                       "/tmp/logrotate-debug.txt || true\n"
+                       "sudo logrotate -f /etc/logrotate.d/rsyslog\n"),
+        expect_pass=True)
+    add("bare grep -q assertion under set -e passes", lambda p: p.update(
+        script_content="set -e\n"
+                       "grep -q 'size 50M' /etc/logrotate.d/rsyslog\n"
+                       "echo CAP_OK\n"),
         expect_pass=True)
 
     SCRATCH.mkdir(parents=True, exist_ok=True)
