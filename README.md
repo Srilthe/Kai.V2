@@ -42,7 +42,7 @@ hard-coded routine — point and verify, rather than generating a solution.
   carrying a known failure shape (pipe-masked exit codes, hollow
   fetches, unguarded installs, and similar) does not upload. Run
   `python3 tools/preflight_check.py --selftest` — it must print
-  `SELFTEST PASS (46/46 correct)`; a gate that has never failed is not
+  `SELFTEST PASS (49/49 correct)`; a gate that has never failed is not
   a gate, so the selftest proves each rule can fail.
 
 Not yet staged: the 120-record classification corpus (102 train /
